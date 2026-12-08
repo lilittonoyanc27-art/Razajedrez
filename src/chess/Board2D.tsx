@@ -7,6 +7,7 @@ import type { BoardProps } from './types';
 export default function Board2D(props: BoardProps & { pieces: PieceInfo[] }) {
   const { pieces, orientation, selected, targets, lastMove, checkSquare, hints, onSquareClick, onDrop, canDrag, arrows } = props;
   const ref = useRef<HTMLDivElement>(null);
+  const downSelected = useRef(false);
   const [drag, setDrag] = useState<{ from: Square; x: number; y: number; glyph: string; color: string } | null>(null);
   const files = orientation === 'w' ? FILES.split('') : FILES.split('').reverse();
   const ranks = orientation === 'w' ? [8, 7, 6, 5, 4, 3, 2, 1] : [1, 2, 3, 4, 5, 6, 7, 8];
@@ -74,12 +75,20 @@ export default function Board2D(props: BoardProps & { pieces: PieceInfo[] }) {
             style={{ left: left + '%', top: top + '%' }}
             onPointerDown={(e) => {
               if (canDrag && canDrag(p.square)) {
+                downSelected.current = true;
                 (e.target as HTMLElement).releasePointerCapture?.(e.pointerId);
                 setDrag({ from: p.square, x: e.clientX, y: e.clientY, glyph: GLYPH[p.color + p.type], color: p.color });
                 onSquareClick(p.square, true);
               }
             }}
-            onClick={() => !drag && onSquareClick(p.square)}
+            onClick={() => {
+              // pointerdown already selected this piece; the click that follows must not unselect it
+              if (downSelected.current) {
+                downSelected.current = false;
+                return;
+              }
+              if (!drag) onSquareClick(p.square);
+            }}
           >
             {GLYPH[p.color + p.type]}
           </div>
