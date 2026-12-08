@@ -1,0 +1,1 @@
+Stockfish 10 (stockfish.js by Nathan Rugg) — GPLv3. https://github.com/nmrugg/stockfish.js
